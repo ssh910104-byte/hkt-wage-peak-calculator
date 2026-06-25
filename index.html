@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="theme-color" content="#1e3a8a"/>
+<title>HKT 임금피크제 계산기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+<style>
+  :root {
+    --bg: #eef1f7;
+    --bg-grad-1: #e4eaf6;
+    --bg-grad-2: #f4f7fc;
+    --blob-1: rgba(37,99,235,.15);
+    --blob-2: rgba(8,145,178,.14);
+    --card: rgba(255,255,255,.78);
+    --card-solid: #ffffff;
+    --text: #1e2435;
+    --muted: #6b7280;
+    --line: #e6e8f0;
+    --line-soft: #eef0f6;
+    --accent: #2563eb;
+    --accent-2: #0891b2;
+    --accent-soft: #dde7fd;
+    --field: #ffffff;
+    --field-line: #dfe3ee;
+    --th-bg: #f6f7fb;
+    --row-hover: #f6f9ff;
+    --a: #2563eb;   --a-soft:#dde7fd;
+    --b: #0891b2;   --b-soft:#d6eff7;
+    --normal: #94a3b8; --normal-soft:#eef1f6;
+    --good: #16a34a; --good-soft:#dcfce7;
+    --warn: #b45309; --warn-soft:#fff5e2; --warn-line:#fbe2b3;
+    --shadow: 0 18px 40px -18px rgba(30,58,138,.30);
+    --shadow-sm: 0 8px 22px -14px rgba(30,58,138,.24);
+    --ring: rgba(37,99,235,.25);
+  }
+  [data-theme="dark"] {
+    --bg: #0a0f1d;
+    --bg-grad-1: #131d3a;
+    --bg-grad-2: #0a0f1d;
+    --blob-1: rgba(37,99,235,.30);
+    --blob-2: rgba(8,145,178,.20);
+    --card: rgba(21,28,48,.72);
+    --card-solid: #151c30;
+    --text: #e7ecf8;
+    --muted: #97a3c0;
+    --line: #29355a;
+    --line-soft: #222c4b;
+    --accent: #60a5fa;
+    --accent-2: #38bdf8;
+    --accent-soft: #1b294e;
+    --field: #111831;
+    --field-line: #2c3a63;
+    --th-bg: #161f3a;
+    --row-hover: #19233f;
+    --a:#60a5fa;   --a-soft:#1b294e;
+    --b:#38bdf8;   --b-soft:#0c2f47;
+    --normal:#94a3b8; --normal-soft:#262d3a;
+    --good:#34d399; --good-soft:#10301f;
+    --warn:#fbbf24; --warn-soft:#2a2310; --warn-line:#4a3b12;
+    --shadow: 0 24px 50px -22px rgba(0,0,0,.7);
+    --shadow-sm: 0 12px 26px -16px rgba(0,0,0,.6);
+    --ring: rgba(96,165,250,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", Arial, sans-serif;
+    color: var(--text); line-height: 1.55;
+    background: var(--bg);
+    background-image:
+      radial-gradient(900px 500px at 12% -8%, var(--blob-1), transparent 60%),
+      radial-gradient(800px 520px at 105% 0%, var(--blob-2), transparent 55%),
+      linear-gradient(180deg, var(--bg-grad-1), var(--bg-grad-2) 40%);
+    background-attachment: fixed; min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .35s ease, color .35s ease;
+  }
+  .wrap { max-width: 1560px; margin: 0 auto; padding: 32px 32px 64px; }
+
+  .hero {
+    position: relative; overflow: hidden; border-radius: 26px;
+    padding: 30px 30px 28px; margin-bottom: 24px; color: #fff;
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 42%, #0e7490 80%, #0891b2 130%);
+    box-shadow: var(--shadow);
+  }
+  .hero::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background: radial-gradient(420px 220px at 88% -30%, rgba(255,255,255,.30), transparent 60%),
+                radial-gradient(360px 240px at 8% 130%, rgba(255,255,255,.16), transparent 60%); }
+  .hero-top { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; position:relative; z-index:1; }
+  .hero .eyebrow { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; letter-spacing:.3px;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28); padding:6px 12px; border-radius:999px; backdrop-filter:blur(6px); }
+  .hero h1 { font-size:40px; line-height:1.12; margin:16px 0 10px; font-weight:800; letter-spacing:-.5px; }
+  .hero .sub { color:rgba(255,255,255,.94); font-size:15.5px; max-width:920px; }
+  .hero .sub b { font-weight:700; }
+  .theme-toggle { flex:none; width:46px; height:46px; border-radius:14px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.16); color:#fff; font-size:20px; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; backdrop-filter:blur(6px);
+    transition:transform .2s ease, background .2s ease; }
+  .theme-toggle:hover { background:rgba(255,255,255,.28); transform:translateY(-1px) rotate(-8deg); }
+
+  .grid { display:grid; grid-template-columns:400px 1fr; gap:26px; align-items:start; }
+  .left-col { display:grid; gap:18px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:var(--shadow-sm); backdrop-filter:blur(10px); }
+  .card h2 { margin:0 0 16px; font-size:18px; font-weight:800; display:flex; align-items:center; gap:9px; }
+  .card h2 .dot { width:9px; height:9px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 0 0 4px var(--accent-soft); }
+
+  label { display:block; font-weight:700; margin:16px 0 8px; font-size:14px; }
+  label:first-of-type { margin-top:4px; }
+  input[type="date"], input.txt { width:100%; padding:13px 14px; border:1px solid var(--field-line); border-radius:13px;
+    font-size:15px; font-family:inherit; background:var(--field); color:var(--text);
+    transition:border-color .18s ease, box-shadow .18s ease; }
+  input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--ring); }
+  [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator { filter:invert(.85); }
+
+  .seg { display:inline-flex; gap:4px; padding:5px; border-radius:13px; background:var(--line-soft); border:1px solid var(--line); width:100%; }
+  .seg button { flex:1; background:transparent; color:var(--muted); padding:10px 8px; font-size:14px; border-radius:9px; border:0; cursor:pointer; font-family:inherit; font-weight:700; transition:all .18s ease; }
+  .seg button.active { background:var(--card-solid); color:var(--accent); box-shadow:var(--shadow-sm); }
+  .seg.small button { padding:8px 6px; font-size:13px; }
+  .amount-row { display:grid; grid-template-columns:1fr 132px; gap:10px; align-items:center; }
+  .half-pick { display:grid; grid-template-columns:1fr 1.25fr; gap:10px; align-items:center; }
+
+  .btns { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; }
+  button.act { border:0; border-radius:13px; padding:13px 18px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .15s ease, box-shadow .2s ease, background .2s ease; }
+  button.act:active { transform:translateY(1px) scale(.99); }
+  .primary { flex:1; min-width:130px; color:#fff; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 12px 24px -10px var(--ring); }
+  .primary:hover { box-shadow:0 16px 30px -10px var(--ring); transform:translateY(-1px); }
+  .secondary { background:var(--accent-soft); color:var(--accent); }
+  .secondary:hover { filter:brightness(.98); transform:translateY(-1px); }
+
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 13px; background:var(--accent-soft); color:var(--accent); font-weight:800; font-size:12.5px; margin-bottom:6px; }
+  .result-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .print-btn { padding:10px 15px; font-size:14px; display:inline-flex; align-items:center; gap:7px; }
+
+  .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:16px; }
+  .metric { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:16px; padding:16px 16px 15px; background:var(--card-solid); transition:transform .2s ease, box-shadow .2s ease; }
+  .metric:hover { transform:translateY(-3px); box-shadow:var(--shadow-sm); }
+  .metric::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; }
+  .metric .k { color:var(--muted); font-size:12.5px; font-weight:600; }
+  .metric .v { font-size:26px; font-weight:800; margin-top:6px; letter-spacing:-.5px; }
+  .metric .vs { font-size:13px; color:var(--muted); font-weight:600; margin-top:4px; }
+  .metric:nth-child(1)::before { background:linear-gradient(var(--a),var(--accent-2)); } .metric:nth-child(1) .v { color:var(--a); }
+  .metric:nth-child(2)::before { background:var(--good); } .metric:nth-child(2) .v { color:var(--good); }
+  .metric:nth-child(3)::before { background:var(--b); } .metric:nth-child(3) .v { color:var(--b); }
+  .metric:nth-child(4)::before { background:var(--warn); } .metric:nth-child(4) .v { color:var(--warn); }
+
+  .section-title { margin:24px 0 12px; font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; }
+
+  /* bar chart */
+  .barchart-wrap { border:1px solid var(--line); border-radius:18px; background:var(--card-solid); box-shadow:var(--shadow-sm); padding:18px 18px 14px; overflow-x:auto; }
+  .barchart { display:flex; align-items:flex-end; gap:10px; height:210px; min-width:max-content; padding-top:8px; }
+  .barcol { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:46px; }
+  .barcol .barbox { display:flex; align-items:flex-end; height:100%; width:100%; justify-content:center; }
+  .bar { width:74%; min-width:26px; border-radius:9px 9px 0 0; height:0; transition:height .8s cubic-bezier(.22,1,.36,1); }
+  .bar.t-A { background:linear-gradient(var(--a),var(--accent-2)); }
+  .bar.t-B { background:linear-gradient(var(--b),var(--accent-2)); }
+  .bar.t-normal { background:var(--normal); opacity:.55; }
+  .barcol .rate { font-size:11px; font-weight:800; margin-bottom:5px; color:var(--text); }
+  .barcol .xlbl { font-size:10.5px; color:var(--muted); margin-top:7px; white-space:nowrap; text-align:center; line-height:1.25; }
+
+  /* line chart */
+  .linechart-wrap { border:1px solid var(--line); border-radius:18px; background:var(--card-solid); box-shadow:var(--shadow-sm); padding:14px 10px 10px; overflow-x:auto; }
+  .linechart { display:block; min-width:max-content; }
+  .lc-line { fill:none; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+  .lc-line.t-A { stroke:var(--a); } .lc-line.t-B { stroke:var(--b); }
+  .lc-dot { fill:var(--card-solid); stroke-width:3; }
+  .lc-dot.t-A { stroke:var(--a); } .lc-dot.t-B { stroke:var(--b); }
+  .lc-val { font-size:12px; font-weight:800; fill:var(--text); text-anchor:middle; }
+  .lc-x { font-size:11px; fill:var(--muted); text-anchor:middle; }
+  .lc-x2 { font-size:10px; }
+  .lc-grid { stroke:var(--line-soft); stroke-width:1; }
+  .lc-gtxt { font-size:10px; fill:var(--muted); text-anchor:end; }
+  .lc-now { stroke:var(--accent); stroke-width:1.5; stroke-dasharray:4 3; opacity:.85; }
+
+  /* compare */
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
+  .cmp { border:1px solid var(--line); border-radius:16px; padding:16px; background:var(--card-solid); position:relative; }
+  .cmp.win { border-color:var(--good); box-shadow:0 0 0 3px var(--good-soft); }
+  .cmp .ct { font-weight:800; font-size:14px; display:flex; align-items:center; gap:8px; }
+  .cmp .cv { font-size:22px; font-weight:800; margin-top:8px; letter-spacing:-.5px; }
+  .cmp .cd { font-size:12.5px; color:var(--muted); margin-top:4px; }
+  .winbadge { position:absolute; top:14px; right:14px; background:var(--good-soft); color:var(--good); font-size:11px; font-weight:800; padding:4px 9px; border-radius:999px; }
+
+  .panel { border:1px solid var(--line); border-radius:18px; background:var(--card-solid); overflow:hidden; box-shadow:var(--shadow-sm); margin-top:6px; }
+  .table-wrap { max-height:min(72vh,900px); overflow:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:var(--card-solid); table-layout:auto; }
+  th, td { padding:12px 12px; border-bottom:1px solid var(--line-soft); vertical-align:middle; text-align:left; white-space:nowrap; }
+  th { background:var(--th-bg); font-size:12px; font-weight:700; color:var(--muted); position:sticky; top:0; z-index:1; letter-spacing:.2px; }
+  tbody tr { transition:background .12s ease; }
+  tbody tr:hover { background:var(--row-hover); }
+  tbody tr.applied td:nth-child(2) { font-weight:700; }
+  tr:last-child td { border-bottom:0; }
+  td .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:800; }
+  .tag.t-A { background:var(--a-soft); color:var(--a); }
+  .tag.t-B { background:var(--b-soft); color:var(--b); }
+  .tag.t-normal { background:var(--normal-soft); color:var(--normal); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  td.cut { color:var(--warn); font-weight:700; }
+  .nowcell { background:var(--accent-soft) !important; }
+  .nowtag { margin-left:6px; font-size:10.5px; font-weight:800; color:var(--accent); }
+
+  /* roster (simple) */
+  .rhead { font-size:15px; color:var(--muted); margin:18px 0 16px; }
+  .rhead b { color:var(--text); font-weight:800; font-size:17px; }
+  .rhead span { font-size:13px; }
+  .rsimple { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .rcard { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:18px; background:var(--card-solid); box-shadow:var(--shadow-sm); padding:24px 22px 22px; transition:transform .2s ease, box-shadow .2s ease; }
+  .rcard:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+  .rcard::before { content:""; position:absolute; left:0; right:0; top:0; height:5px; }
+  .rcard.a::before { background:linear-gradient(90deg,var(--a),var(--accent-2)); }
+  .rcard.b::before { background:var(--b); }
+  .rcard.r::before { background:var(--warn); }
+  .rcard .rk { font-size:13.5px; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:8px; }
+  .rcard .rv { font-size:30px; font-weight:800; letter-spacing:-.6px; margin-top:14px; line-height:1.15; }
+  .rcard.a .rv { color:var(--a); } .rcard.b .rv { color:var(--b); } .rcard.r .rv { color:var(--warn); }
+  .rcard .rd { font-size:12.5px; color:var(--muted); margin-top:10px; }
+  .rcard.clickable { cursor:pointer; }
+  .rcard.clickable:hover { box-shadow:var(--shadow); transform:translateY(-3px); }
+  .rcard.sel { outline:2px solid var(--accent); outline-offset:2px; }
+  .rcard .more { margin-top:12px; font-size:12px; font-weight:700; color:var(--accent); }
+  .rdetail { margin-top:20px; }
+
+  /* 규정 안내 */
+  .rule { margin-top:12px; display:grid; gap:13px; color:var(--text); }
+  .rule-row { display:flex; gap:11px; align-items:flex-start; }
+  .rule-tag { flex:none; min-width:46px; text-align:center; padding:4px 8px; border-radius:9px; font-size:12px; font-weight:800; }
+  .rule-tag.t-A { background:var(--a-soft); color:var(--a); }
+  .rule-tag.t-B { background:var(--b-soft); color:var(--b); }
+  .rule-tag.t-R { background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn-line); }
+  .rule-h { font-weight:800; font-size:13.5px; }
+  .rule-d { font-size:13px; margin-top:3px; opacity:.9; }
+
+  .note { margin-top:16px; padding:15px 16px; border-radius:16px; background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn-line); font-size:13.5px; }
+  .note strong { font-weight:800; }
+  .small { color:var(--muted); font-size:13px; }
+  .empty { padding:40px 28px; text-align:center; color:var(--muted); border:1.5px dashed var(--line); border-radius:16px; background:var(--card-solid); margin-top:16px; font-size:14.5px; }
+  ul { margin:8px 0 0 18px; padding:0; } ul li { margin:3px 0; }
+
+  .table-wrap { scrollbar-width:thin; scrollbar-color:var(--accent) transparent; }
+  .table-wrap::-webkit-scrollbar, .barchart-wrap::-webkit-scrollbar { width:12px; height:12px; }
+  .table-wrap::-webkit-scrollbar-thumb, .barchart-wrap::-webkit-scrollbar-thumb { background:linear-gradient(var(--accent),var(--accent-2)); border-radius:999px; border:3px solid var(--card-solid); }
+  .table-wrap::-webkit-scrollbar-track, .barchart-wrap::-webkit-scrollbar-track { background:var(--line-soft); border-radius:999px; }
+
+  @media print {
+    @page { margin:12mm; }
+    body { background:#fff !important; color:#000; }
+    .theme-toggle, .btns, .print-btn, .note { display:none !important; }
+    .hero { background:#1e3a8a !important; color:#fff !important; box-shadow:none; border-radius:14px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .wrap { max-width:none; padding:0; }
+    .grid { grid-template-columns:1fr; gap:14px; }
+    .card, .panel, .metric, .barchart-wrap, .cmp { box-shadow:none !important; backdrop-filter:none; break-inside:avoid; }
+    .table-wrap { max-height:none !important; overflow:visible; }
+    .metric, .tag, .rcard, .linechart, .lc-line, .lc-dot { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  @media (max-width:1100px) { .grid { grid-template-columns:1fr; } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:640px) { .wrap { padding:18px 14px 40px; } .hero { padding:22px 20px; border-radius:22px; } .hero h1 { font-size:26px; } .summary { grid-template-columns:1fr 1fr; } .compare, .rsimple { grid-template-columns:1fr; } .metric .v { font-size:22px; } table { font-size:12.5px; } th,td { padding:9px 8px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow">💼 HANKOOK · 인사 도구</span>
+        <h1>HKT 임금피크제 계산기</h1>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
+    </div>
+    <div class="sub">
+      <b>임금 조회</b> — 생년월일·피크임금으로 반기별 지급률·임금을 계산<br/>
+      <b>대상자 조회</b> — 연도·반기를 선택하면 임금피크 대상 출생연도와 정년퇴직 대상을 한눈에
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="left-col">
+      <div class="card">
+        <h2><span class="dot"></span>입력</h2>
+
+        <label>조회 모드</label>
+        <div class="seg" id="modeSeg">
+          <button type="button" data-mode="person" class="active">임금 조회</button>
+          <button type="button" data-mode="roster">대상자 조회</button>
+        </div>
+
+        <div id="personInputs">
+          <label for="birth">생년월일</label>
+          <input id="birth" type="date"/>
+
+          <label>적용 유형 <span class="small" style="font-weight:600;">(만55세에 택1)</span></label>
+          <div class="seg" id="typeSeg">
+            <button type="button" data-type="A" class="active">A형 (만55~)</button>
+            <button type="button" data-type="B">B형 (만58~)</button>
+          </div>
+
+          <label>직군 · 피크임금</label>
+          <div class="seg small" id="jobSeg">
+            <button type="button" data-job="office" class="active">사무직 (연봉)</button>
+            <button type="button" data-job="prod">생산직 (일당)</button>
+          </div>
+          <input id="peak" class="txt" inputmode="numeric" placeholder="연봉 입력 (예: 60,000,000)" autocomplete="off" style="margin-top:10px;"/>
+          <div class="small" style="margin-top:8px;">사무직은 연봉, 생산직은 일당을 입력하면 반기별 적용 금액을 보여줍니다. 비워두면 날짜·지급률만 표시됩니다.</div>
+
+          <label>기준 반기</label>
+          <div class="half-pick">
+            <input id="baseYear" class="txt" inputmode="numeric" placeholder="연도 (예: 2026)" autocomplete="off"/>
+            <div class="seg small" id="baseHalfSeg">
+              <button type="button" data-half="H1" class="active">상반기</button>
+              <button type="button" data-half="H2">하반기</button>
+            </div>
+          </div>
+          <div class="small" style="margin-top:8px;">선택한 반기를 표·그래프에서 강조해 보여줍니다.</div>
+        </div>
+
+        <div id="rosterInputs" style="display:none;">
+          <label>기준 반기</label>
+          <div class="half-pick">
+            <input id="rosterYear" class="txt" inputmode="numeric" placeholder="연도 (예: 2026)" autocomplete="off"/>
+            <div class="seg small" id="halfSeg">
+              <button type="button" data-half="H1" class="active">상반기</button>
+              <button type="button" data-half="H2">하반기</button>
+            </div>
+          </div>
+          <div class="small" style="margin-top:8px;">상반기=1/1 · 하반기=7/1 기준으로 임금피크·정년퇴직 대상을 조회합니다.</div>
+        </div>
+
+        <div class="btns">
+          <button class="act primary" id="calcBtn">계산하기</button>
+          <button class="act secondary" id="todayBtn">오늘 반기로</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <strong>[규정 안내]</strong>
+        <div class="rule">
+          <div class="rule-row"><span class="rule-tag t-A">A형</span>
+            <div><div class="rule-h">만 55세 도래 반기말 다음날 개시</div>
+            <div class="rule-d">1·2년차 <b>100%</b> → 3년차 <b>95%</b> → 4년차 <b>90%</b> → 5년차 <b>87.5%</b></div></div></div>
+          <div class="rule-row"><span class="rule-tag t-B">B형</span>
+            <div><div class="rule-h">만 58세 도래 반기말 다음날 개시</div>
+            <div class="rule-d">1년차 <b>100%</b> → 2년차 <b>80%</b></div></div></div>
+          <div class="rule-row"><span class="rule-tag t-R">정년</span>
+            <div><div class="rule-h">정년퇴직 — 만 60세 도래 반기말</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="result-head">
+        <div class="pill">📊 계산 결과</div>
+        <button class="act secondary print-btn" id="printBtn" type="button">🖨 인쇄 / PDF 저장</button>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div id="resultArea"><div class="empty">생년월일을 입력하고 <b>계산하기</b>를 눌러주세요.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function formatDate(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+  function parseDate(v){ const [y,m,d]=v.split('-').map(Number); return new Date(y,m-1,d); }
+  function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+  function addYears(d,n){ const x=new Date(d); const mo=x.getMonth(); x.setFullYear(x.getFullYear()+n); if(x.getMonth()!==mo) x.setDate(0); return x; }
+  function diffDays(a,b){ return Math.floor((b.getTime()-a.getTime())/86400000); }
+
+  // 상반기(1~6월): month index 0~5 / 하반기(7~12월): 6~11
+  function isFirstHalf(d){ return d.getMonth() <= 5; }
+
+  // 만 age 도래일이 속한 반기말 다음날 (적용 개시일)
+  function milestoneStart(birth, age){
+    const y = birth.getFullYear();
+    if(isFirstHalf(birth)) return new Date(y+age, 6, 1);      // 7/1
+    return new Date(y+age+1, 0, 1);                            // 다음해 1/1
+  }
+  // 만 60세 정년퇴직일(반기말)
+  function retirementDate(birth){
+    const y = birth.getFullYear();
+    if(isFirstHalf(birth)) return new Date(y+60, 5, 30);       // 6/30
+    return new Date(y+60, 11, 31);                             // 12/31
+  }
+  // 날짜가 속한 반기 정보
+  function halfOf(d){
+    const y = d.getFullYear();
+    if(d.getMonth() <= 5) return { y, h:'상', label:`${y}년 상반기`, sLabel:`${String(y).slice(2)}상`, start:new Date(y,0,1), end:new Date(y,5,30) };
+    return { y, h:'하', label:`${y}년 하반기`, sLabel:`${String(y).slice(2)}하`, start:new Date(y,6,1), end:new Date(y,11,31) };
+  }
+  function nextHalfStart(d){
+    const y = d.getFullYear();
+    return (d.getMonth() <= 5) ? new Date(y,6,1) : new Date(y+1,0,1);
+  }
+
+  const RATES = { A:[100,100,95,90,87.5], B:[100,80] };
+
+  // 년차/지급률 (program 기준)
+  function rateForDate(d, programStart, rates){
+    for(let i=0;i<rates.length;i++){
+      if(d >= addYears(programStart,i) && d < addYears(programStart,i+1)) return { rate:rates[i], yearIdx:i+1 };
+    }
+    return null;
+  }
+
+  // 만55 반기 개시 ~ 정년 까지 반기별 행 (선택 유형 기준, 적용 전은 정상 100%)
+  function buildSchedule(birth, type){
+    const rates = RATES[type];
+    const programStart = milestoneStart(birth, type==='A'?55:58);
+    const windowStart = milestoneStart(birth, 55);
+    const retire = retirementDate(birth);
+    const rows = [];
+    let cur = new Date(windowStart);
+    while(cur <= retire){
+      const h = halfOf(cur);
+      let rate, yearLabel, kind;
+      if(cur < programStart){ rate=100; yearLabel='적용 전'; kind='normal'; }
+      else {
+        const r = rateForDate(cur, programStart, rates);
+        if(r){ rate=r.rate; yearLabel=`${r.yearIdx}년차`; kind=type; }
+        else { rate=100; yearLabel='적용 전'; kind='normal'; }
+      }
+      rows.push({ half:h, rate, yearLabel, kind });
+      cur = nextHalfStart(cur);
+    }
+    return { rows, programStart, windowStart, retire };
+  }
+
+  // 총수령 비교(만55~정년 공통 창, 적용 전 100%) — normalHalf = 정상 반기 금액
+  function totalReceive(birth, type, normalHalf){
+    if(normalHalf==null) return null;
+    const s = buildSchedule(birth, type);
+    return s.rows.reduce((t,r)=> t + normalHalf*r.rate/100, 0);
+  }
+
+  function won(n){ return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function eok(n){ // 보조표기 (억/만)
+    const v = Math.round(n);
+    if(v >= 100000000) return (v/100000000).toFixed(2).replace(/\.?0+$/,'') + '억원';
+    if(v >= 10000) return Math.round(v/10000).toLocaleString('ko-KR') + '만원';
+    return v.toLocaleString('ko-KR') + '원';
+  }
+
+  function animateNumber(el, target, fmt){
+    const dur=750; let s=null;
+    function step(ts){ if(s===null)s=ts; const t=Math.min(1,(ts-s)/dur); const e=1-Math.pow(1-t,3);
+      el.textContent=fmt(target*e); if(t<1) requestAnimationFrame(step); else el.textContent=fmt(target); }
+    requestAnimationFrame(step);
+  }
+
+  // ---- state ----
+  let curType='A', curJob='office', curMode='person', curHalf='H1', curBaseHalf='H1';
+
+  function repBirth(Y, firstHalf){ return firstHalf ? new Date(Y,0,1) : new Date(Y,6,1); }
+  function realAge(birth, at){
+    let age = at.getFullYear()-birth.getFullYear();
+    const had = (at.getMonth()>birth.getMonth()) || (at.getMonth()===birth.getMonth() && at.getDate()>=birth.getDate());
+    if(!had) age--; return age;
+  }
+
+  // 반기 현황: 해당 반기에 각 시점(만55·만58·만60)에 도달하는 출생연도 코호트
+  function cohortByMilestone(base, age){
+    const y=base.getFullYear();
+    for(let Y=y-66; Y<=y-50; Y++){
+      for(const fh of [true,false]){
+        const b=repBirth(Y,fh);
+        if(milestoneStart(b,age).getTime()===base.getTime()) return { Y, fh, label:`${Y}년 ${fh?'상반기':'하반기'}생` };
+      }
+    }
+    return null;
+  }
+  function cohortRetiring(base){
+    const y=base.getFullYear();
+    for(let Y=y-66; Y<=y-55; Y++){
+      for(const fh of [true,false]){
+        const b=repBirth(Y,fh);
+        if(addDays(retirementDate(b),1).getTime()===base.getTime())
+          return { Y, fh, label:`${Y}년 ${fh?'상반기':'하반기'}생`, retire:retirementDate(b) };
+      }
+    }
+    return null;
+  }
+
+  // 해당 반기에 특정 유형(A/B) 임피제가 실제 적용 중인 모든 재직 코호트
+  function activeCohorts(base, type){
+    const y=base.getFullYear(); const out=[];
+    const startAge = type==='A'?55:58; const rates=RATES[type];
+    for(let Y=y-66; Y<=y-50; Y++){
+      for(const fh of [true,false]){
+        const b=repBirth(Y,fh);
+        const pStart=milestoneStart(b,startAge); const retire=retirementDate(b);
+        if(base>=pStart && base<=retire){
+          const r=rateForDate(base,pStart,rates);
+          out.push({ Y, fh, label:`${Y}년 ${fh?'상반기':'하반기'}생`, age:realAge(b,base),
+            yearLabel: r?`${r.yearIdx}년차`:'-', rate: r?r.rate:100 });
+        }
+      }
+    }
+    out.sort((x,z)=> (x.Y-z.Y) || (x.fh===z.fh?0:(x.fh?-1:1)) );  // 출생연도 오름차순(상반기 먼저)
+    return out;
+  }
+
+  let rosterCtx=null;
+  function renderRoster(){
+    const summary=document.getElementById('summary'); const area=document.getElementById('resultArea');
+    const yr=parseInt((document.getElementById('rosterYear').value||'').replace(/[^\d]/g,''),10);
+    if(!yr){ summary.innerHTML=''; area.innerHTML='<div class="empty">조회할 연도와 반기를 선택하고 <b>계산하기</b>를 눌러주세요.</div>'; return; }
+    const base = curHalf==='H1' ? new Date(yr,0,1) : new Date(yr,6,1);
+    const half=halfOf(base);
+    const aC=cohortByMilestone(base,55);
+    const bC=cohortByMilestone(base,58);
+    const rC=cohortRetiring(base);
+    // 다음 3개 반기 정년퇴직 대상
+    const upcoming=[]; let nb=nextHalfStart(base);
+    for(let i=0;i<3;i++){ upcoming.push({ half:halfOf(nb), cohort:cohortRetiring(nb) }); nb=nextHalfStart(nb); }
+    rosterCtx={ half, upcoming, aList:activeCohorts(base,'A'), bList:activeCohorts(base,'B') };
+
+    summary.innerHTML='';
+    const card=(cls,key,icon,title,cohort,foot)=>`
+      <div class="rcard ${cls} clickable" data-key="${key}">
+        <div class="rk">${icon} ${title}</div>
+        <div class="rv">${cohort?cohort.label:'해당 없음'}</div>
+        <div class="rd">${cohort?foot:'이 반기에는 해당자가 없습니다'}</div>
+        <div class="more">▾ 자세히 보기</div>
+      </div>`;
+    area.innerHTML=`
+      <div class="rhead">기준 반기 · <b>${half.label}</b> <span>(${formatDate(half.start)} ~ ${formatDate(half.end)})</span></div>
+      <div class="rsimple">
+        ${card('a','a','🅰️','A형 (만 55세 도달)',aC,`A형 개시 ${formatDate(base)}`)}
+        ${card('b','b','🅱️','B형 (만 58세 도달)',bC,`B형 감액 개시 ${formatDate(base)}`)}
+        ${card('r','r','🏁','정년퇴직 (만 60세)',rC,rC?`정년퇴직 ${formatDate(rC.retire)}`:'')}
+      </div>
+      <div id="rosterDetail" class="rdetail"></div>
+      <div class="small" style="margin-top:16px;">※ 카드를 클릭하면 자세한 명단이 나옵니다. A형·B형은 만 55세에 택1, 위 출생연도는 이 반기에 각 시점(만55·만58·만60)에 도달하는 대상입니다.</div>
+    `;
+    area.querySelectorAll('.rcard.clickable').forEach(c=> c.addEventListener('click', ()=> showRosterDetail(c.dataset.key, c)));
+  }
+
+  function cohortTable(listTitle, list, type){
+    if(!list.length) return `<div class="section-title">${listTitle}</div><div class="empty">해당 반기에 대상자가 없습니다.</div>`;
+    const rows=list.map(r=>`<tr class="applied">
+      <td><b>${r.label}</b></td><td>만 ${r.age}세</td>
+      <td><span class="tag t-${type}">${type}형</span></td>
+      <td>${r.yearLabel}</td><td><b>${formatRate(r.rate)}%</b></td>
+    </tr>`).join('');
+    return `<div class="section-title">${listTitle} <span class="small" style="font-weight:600;">· ${list.length}개 코호트</span></div>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr><th>출생연도·반기</th><th>만나이</th><th>유형</th><th>년차</th><th>지급률</th></tr></thead>
+        <tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function showRosterDetail(key, cardEl){
+    const c=rosterCtx; if(!c) return;
+    const det=document.getElementById('rosterDetail'); if(!det) return;
+    document.querySelectorAll('.rcard').forEach(x=>x.classList.toggle('sel', x===cardEl));
+    if(key==='a') det.innerHTML=cohortTable(`🅰️ A형 적용 중인 재직자 (${c.half.label} 기준)`, c.aList, 'A');
+    else if(key==='b') det.innerHTML=cohortTable(`🅱️ B형 적용 중인 재직자 (${c.half.label} 기준)`, c.bList, 'B');
+    else {
+      const cards=c.upcoming.map(u=>`
+        <div class="rcard r">
+          <div class="rk">🏁 ${u.half.label} 정년퇴직</div>
+          <div class="rv">${u.cohort?u.cohort.label:'해당 없음'}</div>
+          <div class="rd">${u.cohort?`정년퇴직 ${formatDate(u.cohort.retire)} · ${u.half.label}부터 퇴직`:'이 반기에는 정년퇴직 대상이 없습니다'}</div>
+        </div>`).join('');
+      det.innerHTML=`<div class="section-title">🏁 다가오는 정년퇴직 대상 (다음 3개 반기)</div>
+        <div class="rsimple">${cards}</div>`;
+    }
+    det.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function dispatch(){ if(curMode==='person') render(); else renderRoster(); }
+
+  function getPeak(){
+    const raw = document.getElementById('peak').value.replace(/[^\d]/g,'');
+    const v = raw ? parseInt(raw,10) : 0;
+    if(!v) return null;
+    return curJob==='office'
+      ? { job:'office', label:'적용 연봉', fn:r=> v*r.rate/100 }
+      : { job:'prod',  label:'적용 일당', fn:r=> v*r.rate/100 };
+  }
+
+  function render(){
+    const birthVal = document.getElementById('birth').value;
+    const summary = document.getElementById('summary');
+    const area = document.getElementById('resultArea');
+
+    if(!birthVal){
+      summary.innerHTML=''; area.innerHTML='<div class="empty">생년월일을 입력하고 <b>계산하기</b>를 눌러주세요.</div>'; return;
+    }
+    const birth = parseDate(birthVal);
+    const byr = parseInt((document.getElementById('baseYear').value||'').replace(/[^\d]/g,''),10);
+    const baseDate = byr ? (curBaseHalf==='H1'? new Date(byr,0,1) : new Date(byr,6,1)) : null;
+    const peak = getPeak();
+    const moneyOn = peak!=null;
+
+    const sch = buildSchedule(birth, curType);
+    const { rows, programStart, retire } = sch;
+    const appliedRows = rows.filter(r => r.kind!=='normal');
+    const displayRows = appliedRows;            // 적용되지 않는(적용 전) 반기는 표/그래프에서 제외
+
+    // 기준일 현재 지급률
+    let nowText='-', nowSub='기준 반기 미선택', nowHalfKey=null;
+    if(baseDate){
+      const bh = halfOf(baseDate);
+      nowHalfKey = bh.label;
+      if(baseDate < milestoneStart(birth,55)) { nowText='해당 없음'; nowSub='임금피크 적용 전'; }
+      else if(baseDate > retire) { nowText='정년 종료'; nowSub=`정년퇴직 ${formatDate(retire)}`; }
+      else {
+        const match = rows.find(r => r.half.label===bh.label);
+        if(match){ nowText = formatRate(match.rate)+'%'; nowSub = `${bh.label} · ${match.kind==='normal'?'적용 전':(curType+'형 '+match.yearLabel)}`; }
+      }
+    }
+
+    const periodHalves = appliedRows.length;
+    const periodYears = periodHalves/2;
+
+    // 요약 메트릭
+    summary.innerHTML = `
+      <div class="metric"><div class="k">적용 유형 · 개시일</div><div class="v">${curType}형</div><div class="vs">${formatDate(programStart)} 개시</div></div>
+      <div class="metric"><div class="k">기준 반기 지급률</div><div class="v">${nowText}</div><div class="vs">${nowSub}</div></div>
+      <div class="metric"><div class="k">정년퇴직일 (만60)</div><div class="v" style="font-size:22px;">${formatDate(retire)}</div><div class="vs">${age60Sub(birth, baseDate)}</div></div>
+      <div class="metric"><div class="k">임금피크 적용 기간</div><div class="v">${formatRate(periodYears)}년</div><div class="vs">${periodHalves}개 반기</div></div>
+    `;
+
+    // 꺾은선 차트 (지급률)
+    const ratesArr = displayRows.map(r=>r.rate);
+    const yMax=100; let yMin=Math.floor((Math.min(...ratesArr,100)-5)/5)*5; if(yMin<0)yMin=0; if(yMin>95)yMin=95;
+    const stepX=88, padL=46, padR=26, padT=30, padB=48, H=240, innerH=H-padT-padB;
+    const W=Math.max(padL+padR+(displayRows.length-1)*stepX+40, 460);
+    const X=i=>padL+i*stepX+20, Yc=v=>padT+(1-(v-yMin)/(yMax-yMin))*innerH;
+    const lineCls='t-'+curType;
+    const gridVals=[yMax, Math.round((yMax+yMin)/2), yMin];
+    const grid=gridVals.map(g=>`<line class="lc-grid" x1="${padL}" y1="${Yc(g).toFixed(1)}" x2="${W-padR}" y2="${Yc(g).toFixed(1)}"/><text class="lc-gtxt" x="${padL-8}" y="${(Yc(g)+3).toFixed(1)}">${formatRate(g)}%</text>`).join('');
+    const pts=displayRows.map((r,i)=>`${X(i).toFixed(1)},${Yc(r.rate).toFixed(1)}`).join(' ');
+    let nowLine=''; const nowIdx=nowHalfKey?displayRows.findIndex(r=>r.half.label===nowHalfKey):-1;
+    if(nowIdx>=0) nowLine=`<line class="lc-now" x1="${X(nowIdx).toFixed(1)}" y1="${padT-6}" x2="${X(nowIdx).toFixed(1)}" y2="${H-padB+8}"/>`;
+    const dots=displayRows.map((r,i)=>`
+      <circle class="lc-dot ${lineCls}" cx="${X(i).toFixed(1)}" cy="${Yc(r.rate).toFixed(1)}" r="5"/>
+      <text class="lc-val" x="${X(i).toFixed(1)}" y="${(Yc(r.rate)-12).toFixed(1)}">${formatRate(r.rate)}%</text>
+      <text class="lc-x" x="${X(i).toFixed(1)}" y="${H-padB+18}">${r.half.sLabel}</text>
+      <text class="lc-x lc-x2" x="${X(i).toFixed(1)}" y="${H-padB+32}">${r.yearLabel}</text>`).join('');
+    const chartSvg=`<svg class="linechart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${grid}${nowLine}<polyline id="lcline" class="lc-line ${lineCls}" points="${pts}"/>${dots}</svg>`;
+
+    // 표 (적용 구간만) — 사무직: 적용 연봉 / 생산직: 적용 일당
+    const body = displayRows.map(r => {
+      const isNow = nowHalfKey && r.half.label===nowHalfKey;
+      const amt = moneyOn ? peak.fn(r) : null;
+      return `<tr class="applied">
+        <td class="${isNow?'nowcell':''}">${r.half.label}${isNow?'<span class="nowtag">◀ 기준 반기</span>':''}</td>
+        <td>${formatDate(r.half.start)} ~ ${formatDate(r.half.end)}</td>
+        <td><span class="tag t-${curType}">${curType}형</span></td>
+        <td>${r.yearLabel}</td>
+        <td><b>${formatRate(r.rate)}%</b></td>
+        ${moneyOn?`<td class="num">${won(amt)}</td>`:''}
+      </tr>`;
+    }).join('');
+
+    const footNote = moneyOn
+      ? (peak.job==='office'
+          ? '※ 사무직 · 적용 연봉 = 피크 연봉 × 지급률 (반기별 표기).'
+          : '※ 생산직 · 적용 일당 = 피크 일당 × 지급률 (반기별 표기).')
+      : '※ 사무직은 연봉, 생산직은 일당을 입력하면 반기별 적용 금액이 표시됩니다.';
+
+    area.innerHTML = `
+      <div class="section-title">📈 반기별 지급률 (꺾은선)</div>
+      <div class="linechart-wrap">${chartSvg}</div>
+
+      <div class="section-title">🗓 반기별 상세 (임금피크 적용 구간)</div>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr>
+          <th>반기</th><th>기간</th><th>유형</th><th>년차</th><th>지급률</th>
+          ${moneyOn?`<th>${peak.label}</th>`:''}
+        </tr></thead>
+        <tbody>${body}</tbody>
+      </table></div></div>
+      <div class="small" style="margin-top:10px;">${footNote}</div>
+    `;
+
+    // 애니메이션 (꺾은선 그리기)
+    requestAnimationFrame(()=>{
+      const ln=document.getElementById('lcline');
+      if(ln){ const len=ln.getTotalLength(); ln.style.strokeDasharray=len; ln.style.strokeDashoffset=len;
+        requestAnimationFrame(()=>{ ln.style.transition='stroke-dashoffset .9s ease'; ln.style.strokeDashoffset=0; }); }
+    });
+  }
+
+  function formatRate(v){ const r=Math.round(v*10)/10; return Number.isInteger(r)?String(r):r.toFixed(1); }
+  function age60Sub(birth, baseDate){
+    const retire=retirementDate(birth);
+    if(!baseDate) return '만 60세 도래 반기말';
+    const dleft = diffDays(baseDate, retire);
+    if(dleft < 0) return '정년 경과';
+    const yrs=(dleft/365.2425); return `정년까지 약 ${yrs.toFixed(1)}년 (${dleft}일)`;
+  }
+
+  // ---- bindings ----
+  function todayLocal(){ const d=new Date(); return formatDate(new Date(d.getFullYear(),d.getMonth(),d.getDate())); }
+  (function(){ const d=new Date(); const h=d.getMonth()<=5?'H1':'H2';
+    document.getElementById('baseYear').value=d.getFullYear(); curBaseHalf=h;
+    document.querySelectorAll('#baseHalfSeg button').forEach(x=>x.classList.toggle('active', x.dataset.half===curBaseHalf));
+    document.getElementById('rosterYear').value=d.getFullYear(); curHalf=h;
+    document.querySelectorAll('#halfSeg button').forEach(x=>x.classList.toggle('active', x.dataset.half===curHalf)); })();
+  document.getElementById('baseHalfSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    curBaseHalf=b.dataset.half;
+    document.querySelectorAll('#baseHalfSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    if(document.getElementById('birth').value) render();
+  });
+  document.getElementById('baseYear').addEventListener('input', e=>{ e.target.value=e.target.value.replace(/[^\d]/g,'').slice(0,4); });
+  document.getElementById('halfSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    curHalf=b.dataset.half;
+    document.querySelectorAll('#halfSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    if(document.getElementById('rosterYear').value) renderRoster();
+  });
+  document.getElementById('rosterYear').addEventListener('input', e=>{ e.target.value=e.target.value.replace(/[^\d]/g,'').slice(0,4); });
+
+  document.getElementById('modeSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    curMode=b.dataset.mode;
+    document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    document.getElementById('personInputs').style.display = curMode==='person'?'':'none';
+    document.getElementById('rosterInputs').style.display = curMode==='roster'?'':'none';
+    document.getElementById('summary').innerHTML='';
+    document.getElementById('resultArea').innerHTML = curMode==='person'
+      ? '<div class="empty">생년월일을 입력하고 <b>계산하기</b>를 눌러주세요.</div>'
+      : '<div class="empty">조회할 연도와 반기를 선택하고 <b>계산하기</b>를 눌러주세요.</div>';
+  });
+
+  document.getElementById('typeSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    curType=b.dataset.type;
+    document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    if(document.getElementById('birth').value) render();
+  });
+  document.getElementById('jobSeg').addEventListener('click', e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    curJob=b.dataset.job;
+    document.querySelectorAll('#jobSeg button').forEach(x=>x.classList.toggle('active', x===b));
+    document.getElementById('peak').placeholder = curJob==='office' ? '연봉 입력 (예: 60,000,000)' : '일당 입력 (예: 150,000)';
+    if(document.getElementById('birth').value) render();
+  });
+  // 피크임금 천단위 콤마
+  document.getElementById('peak').addEventListener('input', e=>{
+    const raw=e.target.value.replace(/[^\d]/g,'');
+    e.target.value = raw ? parseInt(raw,10).toLocaleString('ko-KR') : '';
+  });
+  document.getElementById('calcBtn').addEventListener('click', dispatch);
+  document.getElementById('todayBtn').addEventListener('click', ()=>{
+    if(curMode==='person'){ const d=new Date(); document.getElementById('baseYear').value=d.getFullYear(); curBaseHalf=d.getMonth()<=5?'H1':'H2';
+      document.querySelectorAll('#baseHalfSeg button').forEach(x=>x.classList.toggle('active', x.dataset.half===curBaseHalf)); if(document.getElementById('birth').value) render(); }
+    else { const d=new Date(); document.getElementById('rosterYear').value=d.getFullYear(); curHalf=d.getMonth()<=5?'H1':'H2';
+      document.querySelectorAll('#halfSeg button').forEach(x=>x.classList.toggle('active', x.dataset.half===curHalf)); renderRoster(); }
+  });
+  document.getElementById('printBtn').addEventListener('click', ()=>{
+    if(curMode==='person' && !document.getElementById('birth').value){ alert('먼저 생년월일을 입력하고 계산해 주세요.'); return; }
+    if(curMode==='roster' && !document.getElementById('rosterYear').value){ alert('먼저 조회할 연도와 반기를 선택하고 계산해 주세요.'); return; }
+    window.print();
+  });
+
+  // 다크모드
+  (function(){
+    const root=document.documentElement, btn=document.getElementById('themeToggle');
+    const saved=(function(){ try{return localStorage.getItem('hkt-theme');}catch(e){return null;} })();
+    const prefersDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const apply=m=>{ root.setAttribute('data-theme',m); btn.textContent=m==='dark'?'☀':'☾'; btn.title=m==='dark'?'라이트모드 전환':'다크모드 전환'; };
+    apply(saved||(prefersDark?'dark':'light'));
+    btn.addEventListener('click', ()=>{ const n=root.getAttribute('data-theme')==='dark'?'light':'dark'; apply(n); try{localStorage.setItem('hkt-theme',n);}catch(e){} });
+  })();
+</script>
+</body>
+</html>
