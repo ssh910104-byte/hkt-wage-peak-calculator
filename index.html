@@ -271,8 +271,8 @@
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="다크모드 전환" title="다크모드 전환">☾</button>
     </div>
     <div class="sub">
-      <b>임금 조회</b> — 생년월일·피크임금으로 반기별 지급률·임금을 계산<br/>
-      <b>대상자 조회</b> — 연도·반기를 선택하면 임금피크 대상 출생연도와 정년퇴직 대상을 한눈에
+      <b>대상자 조회</b> — 연도·반기를 선택하면 임금피크 대상 출생연도와 정년퇴직 대상을 한눈에<br/>
+      <b>임금 조회</b> — 생년월일·피크임금으로 반기별 지급률·임금을 계산
     </div>
   </header>
 
@@ -283,8 +283,20 @@
 
         <label>조회 모드</label>
         <div class="seg" id="modeSeg">
-          <button type="button" data-mode="person">임금 조회</button>
           <button type="button" data-mode="roster" class="active">대상자 조회</button>
+          <button type="button" data-mode="person">임금 조회</button>
+        </div>
+
+        <div id="rosterInputs">
+          <label>기준 반기</label>
+          <div class="half-pick">
+            <input id="rosterYear" class="txt" inputmode="numeric" placeholder="연도 (예: 2026)" autocomplete="off"/>
+            <div class="seg small" id="halfSeg">
+              <button type="button" data-half="H1" class="active">상반기</button>
+              <button type="button" data-half="H2">하반기</button>
+            </div>
+          </div>
+          <div class="small" style="margin-top:8px;">상반기=1/1 · 하반기=7/1 기준으로 임금피크·정년퇴직 대상을 조회합니다.</div>
         </div>
 
         <div id="personInputs" style="display:none;">
@@ -314,18 +326,6 @@
             </div>
           </div>
           <div class="small" style="margin-top:8px;">선택한 반기를 표·그래프에서 강조해 보여줍니다.</div>
-        </div>
-
-        <div id="rosterInputs">
-          <label>기준 반기</label>
-          <div class="half-pick">
-            <input id="rosterYear" class="txt" inputmode="numeric" placeholder="연도 (예: 2026)" autocomplete="off"/>
-            <div class="seg small" id="halfSeg">
-              <button type="button" data-half="H1" class="active">상반기</button>
-              <button type="button" data-half="H2">하반기</button>
-            </div>
-          </div>
-          <div class="small" style="margin-top:8px;">상반기=1/1 · 하반기=7/1 기준으로 임금피크·정년퇴직 대상을 조회합니다.</div>
         </div>
 
         <div class="btns">
